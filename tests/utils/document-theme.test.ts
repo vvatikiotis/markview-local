@@ -117,7 +117,7 @@ describe.each(['light', 'dark'] as const)('document theme with %s interface', mo
     expect(style('strong').color).toBe('rgb(243, 139, 168)');
     expect(style('em').color).toBe('rgb(245, 224, 220)');
     expect(style('s').color).toBe('rgb(205, 214, 244)');
-    expect(style('blockquote').color).toBe('rgb(245, 194, 231)');
+    expect(style('blockquote').color).toBe('rgb(217, 42, 124)');
     expect(style('p a').color).toBe('rgb(137, 220, 235)');
     expect(style('p a').fontStyle).toBe('italic');
     expect(style('p a').textDecorationLine).toBe('underline');
