@@ -24,7 +24,7 @@ The document preset maps rendered Markdown elements directly:
 | Strong                       | `#f38ba8` | inherited  | bold                               |
 | Emphasis                     | `#f5e0dc` | inherited  | italic                             |
 | Strikethrough (`s` or `del`) | `#cdd6f4` | inherited  | line-through                       |
-| Quote                        | `#f5c2e7` | inherited  | inherited                          |
+| Quote                        | `#d92a7c` | inherited  | inherited                          |
 | Links / autolinks            | `#89dceb` | inherited  | italic, underline, including hover |
 | Inline code                  | `#3ec1ff` | `#181825`  | inherited                          |
 | Code block                   | `#3ec1ff` | `#181825`  | inherited                          |
