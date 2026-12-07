@@ -84,4 +84,24 @@ describe('frontMatter plugin', () => {
   it('accepts ... as the closing fence', () => {
     expect(render('---\nk: v\n...\n')).toContain('<tr><th>k</th><td>v</td></tr>');
   });
+
+  it('wraps valid front matter in a collapsed "Frontmatter" section', () => {
+    const html = render('---\nk: v\n---\n');
+    expect(html).toContain(
+      '<details class="front-matter-details front-matter-valid">' +
+        '<summary class="front-matter-summary">Frontmatter</summary>' +
+        '<table class="front-matter">'
+    );
+    expect(html).not.toMatch(/<details[^>]*\bopen\b/);
+  });
+
+  it('wraps invalid front matter in a collapsed "Invalid YAML Frontmatter" section', () => {
+    const html = render('---\nkey: [unclosed\n---\n');
+    expect(html).toContain(
+      '<details class="front-matter-details front-matter-invalid">' +
+        '<summary class="front-matter-summary">Invalid YAML Frontmatter</summary>' +
+        '<pre class="front-matter-raw">'
+    );
+    expect(html).not.toMatch(/<details[^>]*\bopen\b/);
+  });
 });

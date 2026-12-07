@@ -35,9 +35,18 @@ function renderTable(data: Record<string, unknown>, escape: Escape, className: s
   return `<table class="${className}"><tbody>${rows}</tbody></table>`;
 }
 
+/** Wrap front matter output in a collapsible section that starts collapsed. */
+function collapsible(label: string, content: string, modifier: string): string {
+  return (
+    `<details class="front-matter-details ${modifier}">` +
+    `<summary class="front-matter-summary">${label}</summary>${content}</details>\n`
+  );
+}
+
 /**
- * Render front matter source. Valid YAML mappings become a table; YAML that fails to
- * parse, or is not a mapping, is shown verbatim as a YAML code block so nothing is lost.
+ * Render front matter source, collapsed by default. Valid YAML mappings become a table;
+ * YAML that fails to parse, or is not a mapping, is shown verbatim as a YAML code block
+ * under "Invalid YAML Frontmatter" so nothing is lost.
  */
 export function renderFrontMatter(source: string, md: MarkdownIt): string {
   const escape: Escape = md.utils.escapeHtml;
@@ -53,10 +62,20 @@ export function renderFrontMatter(source: string, md: MarkdownIt): string {
   if (parsed && (data == null || (isPlainObject(data) && Object.keys(data).length === 0))) {
     return '';
   }
-  if (parsed && isPlainObject(data)) return `${renderTable(data, escape, 'front-matter')}\n`;
+  if (parsed && isPlainObject(data)) {
+    return collapsible(
+      'Frontmatter',
+      renderTable(data, escape, 'front-matter'),
+      'front-matter-valid'
+    );
+  }
 
   const highlighted = md.options.highlight?.(source, 'yaml', '') || escape(source);
-  return `<pre class="front-matter-raw"><code class="hljs language-yaml">${highlighted}</code></pre>\n`;
+  return collapsible(
+    'Invalid YAML Frontmatter',
+    `<pre class="front-matter-raw"><code class="hljs language-yaml">${highlighted}</code></pre>`,
+    'front-matter-invalid'
+  );
 }
 
 function installFrontMatter(md: MarkdownIt): void {

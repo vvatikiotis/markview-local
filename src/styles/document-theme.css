@@ -18,6 +18,14 @@
     background: #181825;
   }
 
+  /* The document background is always black here, so use the theme's yellow in either interface mode */
+  html[data-markview-document-theme='catppuccin-pitch-black']
+    #markview-container
+    .front-matter-invalid
+    > .front-matter-summary {
+    color: #f9e2af;
+  }
+
   html[data-markview-document-theme='catppuccin-pitch-black'] #markview-container h1,
   html[data-markview-document-theme='catppuccin-pitch-black'] #markview-container h2 {
     color: #89b4fa;
