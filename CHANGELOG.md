@@ -17,6 +17,10 @@ MarkView Local.
   reloads, updates live, and is retained in HTML exports.
 - Document-theme regression tests and a local Markdown sample. Existing interface and syntax theme selections
   remain independent; the document preset uses opaque black as the transparency fallback.
+- YAML front matter renders as a key/value table in a collapsible **Frontmatter** section that starts collapsed.
+  Front matter that isn't valid YAML is shown as-is under a yellow **Invalid YAML Frontmatter** header, also
+  collapsed (`#9a6700` in light mode; Catppuccin yellow `#f9e2af` in dark mode or with the Catppuccin Pitch Black
+  document theme).
 
 ### Changed
 

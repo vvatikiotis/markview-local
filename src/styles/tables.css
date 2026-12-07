@@ -126,3 +126,32 @@ table td li > p,
 #markview-container table .front-matter-list {
   margin: 0;
 }
+
+/* Collapsible YAML front matter (starts collapsed) */
+#markview-container details.front-matter-details {
+  margin: 0 0 16px;
+}
+
+#markview-container .front-matter-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--markview-text-muted);
+}
+
+#markview-container details.front-matter-details[open] > .front-matter-summary {
+  margin-bottom: 8px;
+}
+
+#markview-container details.front-matter-details > table.front-matter {
+  margin-top: 0;
+}
+
+/* Invalid front matter header: Warning-callout yellow in light mode,
+   Catppuccin Pitch Black yellow in dark mode */
+#markview-container .front-matter-invalid > .front-matter-summary {
+  color: #9a6700;
+}
+
+.markview-dark #markview-container .front-matter-invalid > .front-matter-summary {
+  color: #f9e2af;
+}
