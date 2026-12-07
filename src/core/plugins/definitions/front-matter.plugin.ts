@@ -42,15 +42,18 @@ function renderTable(data: Record<string, unknown>, escape: Escape, className: s
 export function renderFrontMatter(source: string, md: MarkdownIt): string {
   const escape: Escape = md.utils.escapeHtml;
   let data: unknown;
+  let parsed = true;
   try {
     // CORE_SCHEMA keeps dates as the strings the author wrote (no Date conversion).
     data = load(source, { schema: CORE_SCHEMA });
   } catch {
-    data = undefined;
+    parsed = false;
   }
 
-  if (data === null || (isPlainObject(data) && Object.keys(data).length === 0)) return '';
-  if (isPlainObject(data)) return `${renderTable(data, escape, 'front-matter')}\n`;
+  if (parsed && (data == null || (isPlainObject(data) && Object.keys(data).length === 0))) {
+    return '';
+  }
+  if (parsed && isPlainObject(data)) return `${renderTable(data, escape, 'front-matter')}\n`;
 
   const highlighted = md.options.highlight?.(source, 'yaml', '') || escape(source);
   return `<pre class="front-matter-raw"><code class="hljs language-yaml">${highlighted}</code></pre>\n`;
