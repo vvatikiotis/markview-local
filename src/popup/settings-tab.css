@@ -94,6 +94,11 @@
   transform: translateX(20px);
 }
 
+#tab-settings .toggle-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* Select Dropdown */
 #tab-settings .setting-select {
   width: auto;

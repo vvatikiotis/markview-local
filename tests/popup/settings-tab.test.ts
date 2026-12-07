@@ -78,3 +78,46 @@ describe('settings-tab select narrowing', () => {
     );
   });
 });
+
+describe('settings-tab TOC control', () => {
+  async function openPopup(response: unknown): Promise<HTMLInputElement> {
+    document.body.innerHTML = '<input type="checkbox" id="tocVisible">';
+    vi.mocked(chrome.tabs.query).mockResolvedValue([{ id: 7 }] as never);
+    vi.mocked(chrome.tabs.sendMessage).mockReset();
+    if (response instanceof Error) vi.mocked(chrome.tabs.sendMessage).mockRejectedValue(response);
+    else vi.mocked(chrome.tabs.sendMessage).mockResolvedValue(response as never);
+    vi.mocked(updateSetting).mockClear();
+    await new SettingsTab(document.body).initialize();
+    return document.querySelector<HTMLInputElement>('#tocVisible')!;
+  }
+
+  it('shows the active page TOC state instead of a stored setting', async () => {
+    vi.mocked(getSettings).mockResolvedValue({
+      ...DEFAULT_SETTINGS,
+      tocVisible: true,
+    } as typeof DEFAULT_SETTINGS);
+    const checkbox = await openPopup({ visible: false });
+    expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { type: 'markview:getTocVisible' });
+    expect(checkbox.checked).toBe(false);
+    expect(checkbox.disabled).toBe(false);
+  });
+
+  it('toggles the TOC on the active page without saving a setting', async () => {
+    const checkbox = await openPopup({ visible: false });
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new Event('change'));
+    await vi.waitFor(() =>
+      expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, {
+        type: 'markview:setTocVisible',
+        visible: true,
+      })
+    );
+    expect(updateSetting).not.toHaveBeenCalled();
+  });
+
+  it('disables the control when the active tab is not a MarkView page', async () => {
+    const checkbox = await openPopup(new Error('Receiving end does not exist'));
+    expect(checkbox.checked).toBe(false);
+    expect(checkbox.disabled).toBe(true);
+  });
+});

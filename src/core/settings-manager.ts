@@ -3,7 +3,6 @@
  * Handles settings changes and updates
  */
 
-import { createTocSidebar } from '@components/toc-sidebar';
 import { getSettings, type MarkViewSettings } from '@core/storage';
 import { applyLayoutSettings, applyTheme, resetContentMargins } from '@utils/dom';
 import { logger } from '@utils/logger';
@@ -14,19 +13,11 @@ import { applyDocumentTheme } from '@utils/document-theme';
 import { loadSyntaxTheme } from '@utils/syntax-theme-loader';
 
 /**
- * TOC visibility state
- */
-export interface TocState {
-  userClosed: boolean;
-}
-
-/**
  * Handle settings changes
  */
 export async function handleSettingsChange(
   changes: Partial<MarkViewSettings>,
   components: ComponentInstances,
-  tocState: TocState,
   renderContentFn: () => Promise<void>,
   reinitFn: () => Promise<void>
 ): Promise<void> {
@@ -96,30 +87,6 @@ export async function handleSettingsChange(
       fontFamily:
         changes.fontFamily !== undefined ? changes.fontFamily : currentSettings.fontFamily,
     });
-  }
-
-  // Handle TOC visibility changes
-  if (changes.tocVisible !== undefined) {
-    if (changes.tocVisible && !components.tocSidebar) {
-      // Create TOC if it doesn't exist
-      const currentSettings = await getSettings();
-      components.tocSidebar = await createTocSidebar({
-        position:
-          changes.tocPosition !== undefined ? changes.tocPosition : currentSettings.tocPosition,
-        width: changes.tocWidth !== undefined ? changes.tocWidth : currentSettings.tocWidth,
-        collapsible: true,
-      });
-      // Reset user closed flag when toggling via popup
-      tocState.userClosed = false;
-    } else if (!changes.tocVisible && components.tocSidebar) {
-      // Hide TOC and mark as user-closed
-      components.tocSidebar.hide();
-      tocState.userClosed = true;
-    } else if (changes.tocVisible && components.tocSidebar) {
-      // Show TOC and reset user closed flag
-      components.tocSidebar.show();
-      tocState.userClosed = false;
-    }
   }
 
   // Re-render if enabled state changed

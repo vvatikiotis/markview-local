@@ -83,7 +83,7 @@ export class SettingsTab {
       // Sidebars
       const tocVisibleCheckbox = document.getElementById('tocVisible') as HTMLInputElement;
 
-      if (tocVisibleCheckbox) tocVisibleCheckbox.checked = settings.tocVisible;
+      if (tocVisibleCheckbox) await this.loadTocVisibility(tocVisibleCheckbox);
 
       // Live Preview
       const autoRefreshCheckbox = document.getElementById('autoRefresh') as HTMLInputElement;
@@ -108,6 +108,33 @@ export class SettingsTab {
     } catch (error) {
       logger.error('Error loading settings:', error);
     }
+  }
+
+  /**
+   * Get the ID of the active tab in the current window
+   */
+  private async getActiveTabId(): Promise<number | undefined> {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return tab?.id;
+  }
+
+  /**
+   * Reflect the active tab's TOC state. The TOC always starts closed on page load,
+   * so its visibility is read from the page rather than from storage.
+   */
+  private async loadTocVisibility(checkbox: HTMLInputElement): Promise<void> {
+    let visible: unknown;
+    try {
+      const tabId = await this.getActiveTabId();
+      if (tabId !== undefined) {
+        const response = await chrome.tabs.sendMessage(tabId, { type: 'markview:getTocVisible' });
+        visible = response?.visible;
+      }
+    } catch {
+      // Active tab is not a MarkView page
+    }
+    checkbox.checked = visible === true;
+    checkbox.disabled = typeof visible !== 'boolean';
   }
 
   /**
@@ -302,8 +329,18 @@ export class SettingsTab {
     const tocVisibleCheckbox = document.getElementById('tocVisible') as HTMLInputElement;
 
     if (tocVisibleCheckbox) {
-      tocVisibleCheckbox.addEventListener('change', () => {
-        this.saveSetting('tocVisible', tocVisibleCheckbox.checked);
+      tocVisibleCheckbox.addEventListener('change', async () => {
+        // TOC visibility is per page: tell the active tab instead of saving a setting
+        try {
+          const tabId = await this.getActiveTabId();
+          if (tabId === undefined) return;
+          await chrome.tabs.sendMessage(tabId, {
+            type: 'markview:setTocVisible',
+            visible: tocVisibleCheckbox.checked,
+          });
+        } catch (error) {
+          logger.error('Error changing TOC visibility:', error);
+        }
       });
     }
 
@@ -340,15 +377,9 @@ export class SettingsTab {
 
     // Listen for storage changes from content script
     const centeredCheckboxRef = centeredCheckbox;
-    const tocVisibleCheckboxRef = tocVisibleCheckbox;
     const themeSelectRef = themeSelect;
 
     chrome.storage.local.onChanged.addListener(changes => {
-      // Update TOC visibility checkbox
-      if (typeof changes.tocVisible?.newValue === 'boolean' && tocVisibleCheckboxRef) {
-        tocVisibleCheckboxRef.checked = changes.tocVisible.newValue;
-      }
-
       // Update theme select when changed from theme toggle button on page
       if (typeof changes.theme?.newValue === 'string' && themeSelectRef) {
         themeSelectRef.value = changes.theme.newValue;
