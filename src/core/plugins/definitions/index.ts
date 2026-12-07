@@ -18,3 +18,4 @@ export { markPlugin } from './mark.plugin';
 export { deflistPlugin } from './deflist.plugin';
 export { containerPlugin } from './container.plugin';
 export { frontMatterPlugin } from './front-matter.plugin';
+export { excalidrawDataPlugin } from './excalidraw-data.plugin';

@@ -20,6 +20,7 @@ import {
   deflistPlugin,
   containerPlugin,
   frontMatterPlugin,
+  excalidrawDataPlugin,
 } from './definitions';
 
 /**
@@ -45,6 +46,7 @@ export const PLUGIN_REGISTRY: MarkdownPlugin[] = [
   deflistPlugin,
   containerPlugin,
   frontMatterPlugin,
+  excalidrawDataPlugin,
 ].sort((a, b) => a.priority - b.priority);
 
 /**

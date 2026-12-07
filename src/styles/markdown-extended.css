@@ -67,3 +67,31 @@ sub,
   cursor: help;
   text-decoration: none;
 }
+
+/* Obsidian Excalidraw "Excalidraw Data" section: collapsed by default, the h1 is the summary */
+#markview-container summary.excalidraw-data-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4em;
+  cursor: pointer;
+  list-style: none;
+}
+
+#markview-container summary.excalidraw-data-summary::-webkit-details-marker {
+  display: none;
+}
+
+#markview-container summary.excalidraw-data-summary::before {
+  content: '▸';
+  font-size: 1.5em;
+  color: var(--markview-text-muted);
+}
+
+#markview-container details.excalidraw-data[open] > summary.excalidraw-data-summary::before {
+  content: '▾';
+}
+
+#markview-container summary.excalidraw-data-summary > h1 {
+  flex: 1;
+  min-width: 0;
+}

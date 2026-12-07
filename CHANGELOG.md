@@ -21,6 +21,9 @@ MarkView Local.
   Front matter that isn't valid YAML is shown as-is under a yellow **Invalid YAML Frontmatter** header, also
   collapsed (`#9a6700` in light mode; Catppuccin yellow `#f9e2af` in dark mode or with the Catppuccin Pitch Black
   document theme).
+- Obsidian Excalidraw drawings: the `# Excalidraw Data` heading and everything under it, up to the next level-1
+  heading, are shown in a collapsible section that starts collapsed. The heading stays in the table of contents, and
+  the Obsidian `%%` comment marker lines around the section are hidden.
 
 ### Changed
 
