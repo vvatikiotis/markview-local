@@ -75,6 +75,7 @@ describe('Plugin Registry', () => {
         'mark',
         'deflist',
         'container',
+        'frontMatter',
       ];
 
       expectedPlugins.forEach(id => {

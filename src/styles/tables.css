@@ -111,3 +111,18 @@ table td li > p,
 #markview-container table th li > p {
   margin: 0;
 }
+
+/* YAML front matter metadata table */
+#markview-container table.front-matter th,
+#markview-container table.front-matter-nested th {
+  text-align: left;
+  white-space: nowrap;
+}
+
+#markview-container table.front-matter-nested {
+  margin: 0;
+}
+
+#markview-container table .front-matter-list {
+  margin: 0;
+}
