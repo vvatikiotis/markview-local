@@ -52,6 +52,7 @@ describe('component-manager mouse controls without extension keybindings', () =>
     await vi.waitFor(() => expect(document.getElementById('markview-theme-toggle')).not.toBeNull());
     const toc = document.getElementById('markview-toc-sidebar')!;
     const initialDisplay = toc.style.display;
+    expect(initialDisplay).toBe('none');
 
     const keys: KeyboardEventInit[] = [
       ...['d', 'c', 'm', 'l', 'k'].flatMap(key => [
@@ -99,10 +100,11 @@ describe('component-manager mouse controls without extension keybindings', () =>
     await vi.waitFor(() => expect(updateSetting).toHaveBeenCalledWith('centered', false));
     click('#markview-scroll-top');
     expect(scroll).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'smooth' });
-    click('.markview-toc-controls button');
-    expect(toc.style.display).toBe('none');
     click('#markview-toc-toggle');
     expect(toc.style.display).toBe('');
+    click('.markview-toc-controls button');
+    expect(toc.style.display).toBe('none');
+    expect(updateSetting).not.toHaveBeenCalledWith('tocVisible', expect.anything());
 
     await openActions();
     expect(

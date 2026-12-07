@@ -20,9 +20,9 @@ import {
   initializeComponents,
 } from './component-manager';
 import { DocumentInfo, renderMarkdownContent } from './document-renderer';
-import { handleSettingsChange, TocState } from './settings-manager';
+import { handleSettingsChange } from './settings-manager';
 import {
-  setupTocEventListeners,
+  setupTocMessageListener,
   setupFileLoadingListener,
   setupRawViewListener,
   setupVisibilityChangeListener,
@@ -37,10 +37,11 @@ import {
 export interface ExtensionState {
   components: ComponentInstances;
   cachedMarkdownSource: { value: string | null };
-  tocState: TocState;
   markdownSourceType: { value: 'browser-rendered' | 'local-file-system' | 'unknown' };
   isExtensionActive: { value: boolean };
   currentDocument: DocumentInfo;
+  /** Page-level listeners are registered once per page, not on every (re)initialization */
+  listenersRegistered: { value: boolean };
 }
 
 /**
@@ -50,10 +51,10 @@ export function createExtensionState(): ExtensionState {
   return {
     components: createComponentInstances(),
     cachedMarkdownSource: { value: null },
-    tocState: { userClosed: false },
     markdownSourceType: { value: 'unknown' },
     isExtensionActive: { value: false },
     currentDocument: { url: '', title: '' },
+    listenersRegistered: { value: false },
   };
 }
 
@@ -90,7 +91,8 @@ export async function initializeExtension(state: ExtensionState): Promise<void> 
   // Reset all global state
   resetAutoRefreshState();
   state.cachedMarkdownSource.value = null;
-  state.components = createComponentInstances();
+  // Reset in place: listeners registered on an earlier initialization hold this object
+  Object.assign(state.components, createComponentInstances());
   cleanupMarkViewElements();
 
   // Check if extension is enabled
@@ -154,26 +156,26 @@ export async function initializeExtension(state: ExtensionState): Promise<void> 
     }, 800);
   }
 
-  // Setup event listeners
-  setupTocEventListeners(state.tocState);
-  setupFileLoadingListener(
-    state.components,
-    state.tocState,
-    state.markdownSourceType,
-    renderContent
-  );
-  setupRecentDocumentsFileLoadingListener(renderContent);
-  setupRawViewListener();
-  setupVisibilityChangeListener(state.markdownSourceType, renderContent);
-  setupPrintListener();
-  setupHashChangeListener(state.components);
+  // Setup event listeners once per page. initializeExtension runs again when the extension is
+  // re-enabled or after navigation; registering again would duplicate every handler (e.g. two TOC
+  // sidebars from one popup toggle). renderContent and the handlers read state at call time.
+  if (!state.listenersRegistered.value) {
+    state.listenersRegistered.value = true;
+    setupTocMessageListener(state.components);
+    setupFileLoadingListener(state.components, state.markdownSourceType, renderContent);
+    setupRecentDocumentsFileLoadingListener(renderContent);
+    setupRawViewListener();
+    setupVisibilityChangeListener(state.markdownSourceType, renderContent);
+    setupPrintListener();
+    setupHashChangeListener(state.components);
 
-  // Listen for settings changes
-  onSettingsChanged(async changes => {
-    await handleSettingsChange(changes, state.components, state.tocState, renderContent, () =>
-      initializeExtension(state)
-    );
-  });
+    // Listen for settings changes
+    onSettingsChanged(async changes => {
+      await handleSettingsChange(changes, state.components, renderContent, () =>
+        initializeExtension(state)
+      );
+    });
+  }
 
   // Initialize auto-refresh if enabled
   if (settings.autoRefresh) {

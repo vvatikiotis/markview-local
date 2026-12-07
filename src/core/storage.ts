@@ -112,7 +112,6 @@ export interface MarkViewSettings {
   highlight: boolean;
   taskLists: boolean;
   tables: boolean;
-  tocVisible: boolean;
   tocPosition: 'left' | 'right';
   tocWidth: number;
   autoRefresh: boolean;
@@ -151,7 +150,6 @@ export const DEFAULT_SETTINGS: MarkViewSettings = {
   highlight: true,
   taskLists: true,
   tables: true,
-  tocVisible: true,
   tocPosition: 'left',
   tocWidth: 250,
   autoRefresh: false,

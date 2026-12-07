@@ -4,7 +4,7 @@
  */
 
 import { createTocSidebar } from '@components/toc-sidebar';
-import { getSettings, updateSetting } from '@core/storage';
+import { getSettings } from '@core/storage';
 import { logger } from '@utils/logger';
 import { lazyImageLoader } from '@utils/lazy-load-images';
 import { debounce } from '@utils/performance';
@@ -16,23 +16,33 @@ import {
 } from '@utils/relative-path-resolver';
 import { initMermaidZoom } from '@components/mermaid-zoom';
 import { startAutoRefresh, startLocalFileAutoRefresh, stopAutoRefresh } from '@utils/auto-refresh';
-import { ComponentInstances } from './component-manager';
-import { TocState } from './settings-manager';
+import { ComponentInstances, showTocSidebar } from './component-manager';
 
 /**
- * Setup TOC event listeners
+ * Setup listener for popup requests to read or change TOC visibility on this page.
+ * Visibility is per page: it is not written to storage, so other tabs are unaffected.
  */
-export function setupTocEventListeners(tocState: TocState): void {
-  // Listen for TOC close event
-  document.addEventListener('markview:tocHidden', () => {
-    tocState.userClosed = true;
-    logger.log('[MarkView] User manually closed TOC');
-  });
+export function setupTocMessageListener(components: ComponentInstances): void {
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    // The TOC toggle button exists whenever MarkView's UI is active on this page. Without it
+    // (extension disabled), don't answer, so the popup greys out its switch.
+    if (!components.tocToggleButton) return;
 
-  // Listen for TOC show event
-  document.addEventListener('markview:tocShown', () => {
-    tocState.userClosed = false;
-    logger.log('[MarkView] User manually opened TOC');
+    if (message?.type === 'markview:getTocVisible') {
+      sendResponse({ visible: components.tocSidebar?.isVisible() ?? false });
+      return;
+    }
+
+    if (message?.type === 'markview:setTocVisible' && typeof message.visible === 'boolean') {
+      if (message.visible) {
+        showTocSidebar(components).catch(err => {
+          logger.error('[MarkView] Failed to show TOC sidebar:', err);
+        });
+      } else {
+        components.tocSidebar?.hide();
+      }
+      sendResponse({ visible: message.visible });
+    }
   });
 }
 
@@ -41,7 +51,6 @@ export function setupTocEventListeners(tocState: TocState): void {
  */
 export function setupFileLoadingListener(
   components: ComponentInstances,
-  tocState: TocState,
   markdownSourceType: { value: string },
   renderContentFn: (content?: string, filename?: string, skipHashScroll?: boolean) => Promise<void>
 ): void {
@@ -50,32 +59,23 @@ export function setupFileLoadingListener(
     const { content, filename, fileHandle, filePath } = customEvent.detail;
     logger.log('[MarkView] Loading custom file:', filename, 'path:', filePath);
 
-    // Manage TOC visibility when switching files
+    // Switching files starts the TOC closed, like a page load
     const settings = await getSettings();
     if (!components.tocSidebar) {
-      // Create TOC if it doesn't exist (only if not manually closed by user)
-      if (!tocState.userClosed) {
-        logger.log('[MarkView] Re-initializing TOC sidebar for new file');
-        try {
-          components.tocSidebar = await createTocSidebar({
-            position: settings.tocPosition,
-            width: settings.tocWidth,
-            collapsible: true,
-          });
-          await updateSetting('tocVisible', true);
-        } catch (err) {
-          logger.error('[MarkView] Failed to re-initialize TOC sidebar:', err);
-        }
+      logger.log('[MarkView] Re-initializing TOC sidebar (closed) for new file');
+      try {
+        // A newly created sidebar starts hidden
+        components.tocSidebar = await createTocSidebar({
+          position: settings.tocPosition,
+          width: settings.tocWidth,
+          collapsible: true,
+        });
+      } catch (err) {
+        logger.error('[MarkView] Failed to re-initialize TOC sidebar:', err);
       }
     } else {
-      // Only show TOC if user hasn't manually closed it
-      if (!tocState.userClosed) {
-        logger.log('[MarkView] Showing TOC sidebar for new file');
-        components.tocSidebar.show();
-        await updateSetting('tocVisible', true);
-      } else {
-        logger.log('[MarkView] TOC remains hidden (user preference)');
-      }
+      logger.log('[MarkView] Closing TOC sidebar for new file');
+      components.tocSidebar.hide();
     }
 
     // Clear previous blob cache to free memory

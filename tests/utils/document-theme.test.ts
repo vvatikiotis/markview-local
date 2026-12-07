@@ -20,7 +20,6 @@ async function selectTheme(value: string) {
   await handleSettingsChange(
     { documentTheme: value } as Parameters<typeof handleSettingsChange>[0],
     createComponentInstances(),
-    { userClosed: false },
     vi.fn(),
     vi.fn()
   );
@@ -178,7 +177,6 @@ describe.each(['light', 'dark'] as const)('document theme with %s interface', mo
     await handleSettingsChange(
       { theme: mode === 'dark' ? 'light' : 'dark' },
       createComponentInstances(),
-      { userClosed: false },
       vi.fn(),
       vi.fn()
     );

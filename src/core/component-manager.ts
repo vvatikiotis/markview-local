@@ -56,17 +56,9 @@ export async function initializeComponents(components: ComponentInstances): Prom
     (async () => {
       // Initialize TOC toggle button first (so event listeners are always active)
       components.tocToggleButton = new TocToggleButton(() => {
-        if (components.tocSidebar) {
-          components.tocSidebar.show();
-        } else {
-          createTocSidebar({
-            position: settings.tocPosition,
-            width: settings.tocWidth,
-            collapsible: true,
-          }).then(toc => {
-            components.tocSidebar = toc;
-          });
-        }
+        showTocSidebar(components).catch(err => {
+          logger.error('MarkView: Failed to show TOC sidebar', err);
+        });
       });
 
       try {
@@ -109,6 +101,33 @@ export async function initializeComponents(components: ComponentInstances): Prom
 
   logger.log('MarkView: All UI components initialized');
 }
+
+/**
+ * Open the TOC sidebar on the current page, creating it first if needed.
+ * Visibility is per page and is not persisted.
+ */
+export async function showTocSidebar(components: ComponentInstances): Promise<void> {
+  if (!components.tocSidebar) {
+    // Share one in-flight creation so rapid requests can't create two sidebars
+    let pending = pendingTocCreation.get(components);
+    if (!pending) {
+      pending = (async () => {
+        const settings = await getSettings();
+        return createTocSidebar({
+          position: settings.tocPosition,
+          width: settings.tocWidth,
+          collapsible: true,
+        });
+      })().finally(() => pendingTocCreation.delete(components));
+      pendingTocCreation.set(components, pending);
+    }
+    const sidebar = await pending;
+    components.tocSidebar ??= sidebar;
+  }
+  components.tocSidebar.show();
+}
+
+const pendingTocCreation = new WeakMap<ComponentInstances, ReturnType<typeof createTocSidebar>>();
 
 /**
  * Destroy all components

@@ -18,6 +18,17 @@ MarkView Local.
 - Document-theme regression tests and a local Markdown sample. Existing interface and syntax theme selections
   remain independent; the document preset uses opaque black as the transparency fallback.
 
+### Changed
+
+- The table of contents always starts closed when a page loads or another file is opened in the page. Opening or
+  closing it, from the page or the popup, applies to the current page only: it is no longer saved and no longer opens
+  or closes the TOC in other tabs. The popup's TOC switch is greyed out on tabs where MarkView isn't active.
+
+### Fixed
+
+- Turning the extension off and on again in a tab no longer registers MarkView's page listeners a second time, which
+  could create two TOC sidebars from a single popup toggle.
+
 ## [Upstream baseline]
 
 The entries below describe the original MarkView open-source snapshot, intended for version 1.0.0. They are retained

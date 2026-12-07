@@ -80,8 +80,8 @@ export class TocSidebar {
       this.setupScrollSpy();
       this.setupRawViewListeners();
 
-      // Set content margin to make room for the sidebar
-      this.adjustContentMargin(true);
+      // The TOC always starts closed on page load; announce it so the toggle button appears
+      document.dispatchEvent(new CustomEvent('markview:tocHidden'));
 
       logger.log('[TocSidebar] Initialized with', this.headings.length, 'headings');
 
@@ -171,6 +171,8 @@ export class TocSidebar {
     this.container.id = 'markview-toc-sidebar';
     this.container.className = `markview-toc-sidebar markview-toc-sidebar--${this.options.position}`;
     this.container.style.width = `${this.currentWidth}px`;
+    // Start hidden before insertion so an open TOC never flashes on load
+    this.container.style.display = 'none';
 
     logger.log('[TocSidebar] Creating resize handle...', {
       position: this.options.position,
@@ -598,6 +600,13 @@ export class TocSidebar {
   }
 
   /**
+   * Whether the sidebar is currently open on this page
+   */
+  isVisible(): boolean {
+    return this.container !== null && this.container.style.display !== 'none';
+  }
+
+  /**
    * Show the sidebar
    */
   show(): void {
@@ -605,9 +614,6 @@ export class TocSidebar {
       // Remove display style to let CSS handle it (display: flex from CSS)
       this.container.style.display = '';
       this.adjustContentMargin(true);
-
-      // Update storage to sync with popup
-      updateSetting('tocVisible', true);
 
       // Dispatch event to hide toggle button
       document.dispatchEvent(new CustomEvent('markview:tocShown'));
@@ -621,9 +627,6 @@ export class TocSidebar {
     if (this.container) {
       this.container.style.display = 'none';
       this.adjustContentMargin(false);
-
-      // Update storage to sync with popup
-      updateSetting('tocVisible', false);
 
       // Dispatch event to show toggle button
       document.dispatchEvent(new CustomEvent('markview:tocHidden'));
